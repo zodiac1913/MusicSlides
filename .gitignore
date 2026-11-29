@@ -25,5 +25,8 @@ hs_err_pid*
 *.odp
 
 # Test images (not needed in repo)
-images/
+images/*
 Peter-Tosh-*.pptx
+
+# Keep the app icon files tracked (needed by packaging)
+!images/MusicSlides.*

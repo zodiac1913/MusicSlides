@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "com.lyricslides"
-version = "2026.11.29"
+version = "2026.11.29.1"
 
 dependencies {
     testImplementation(kotlin("test"))
@@ -65,6 +65,9 @@ compose.desktop {
 
             linux {
                 iconFile.set(project.file("images/MusicSlides.png"))
+            }
+            macOS {
+                iconFile.set(project.file("images/MusicSlides.icns"))
             }
             windows {
                 packageVersion = winVersion
