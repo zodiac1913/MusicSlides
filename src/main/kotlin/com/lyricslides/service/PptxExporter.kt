@@ -78,21 +78,19 @@ class PptxExporter {
 
             if (content.lines.isNotEmpty()) {
                 val bodyText = content.lines.joinToString("\n")
-                val margin = 100
-                val yStart = margin
-                val textWidth = SlideGenerator.SLIDE_WIDTH - (margin * 2)
-                val textHeight = SlideGenerator.SLIDE_HEIGHT - (margin * 2)
-                
-                // Calculate optimal font size to fill the text area
-                val numLines = content.lines.size
-                // Height constraint: available height / lines / line spacing
-                val maxFontByHeight = (textHeight / numLines / 1.3).toInt().coerceAtMost(120)
-                // Width constraint: available width / longest line chars / avg char width factor
-                val longestLine = content.lines.maxOfOrNull { it.length } ?: 1
-                val maxFontByWidth = (textWidth / (longestLine * 0.52)).toInt().coerceAtMost(120)
-                val fontSize = minOf(maxFontByHeight, maxFontByWidth).coerceAtLeast(24)
-
-                addTextBox(slide, bodyText, margin, yStart, textWidth, textHeight, fontSize, true, textColor)
+                val textBounds = SlideTextLayout.lyricsBounds(scrimPercent)
+                val fittedLyrics = SlideTextLayout.fit(content.lines, textBounds, "Arial")
+                addTextBox(
+                    slide,
+                    fittedLyrics.lines.joinToString("\n"),
+                    textBounds.x,
+                    textBounds.y,
+                    textBounds.width,
+                    textBounds.height,
+                    fittedLyrics.fontSize,
+                    true,
+                    textColor
+                )
             }
 
             // Layer 4: CCLI in bottom-right

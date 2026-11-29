@@ -6,6 +6,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
@@ -17,6 +18,7 @@ fun main() = application {
     Window(
         onCloseRequest = ::exitApplication,
         title = "Lyric Slides",
+        icon = painterResource("MusicSlides.png"),
         state = rememberWindowState(width = 1200.dp, height = 800.dp)
     ) {
         LyricSlidesTheme {

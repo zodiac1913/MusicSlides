@@ -26,7 +26,7 @@ class SlideGenerator {
         const val TITLE_FONT_SIZE = 80f
         const val SUBTITLE_FONT_SIZE = 40f
         const val LEGAL_FONT_SIZE = 32f
-        const val MAX_LINES_PER_SLIDE = 8
+        const val MAX_LINES_PER_SLIDE = 5
         const val HYMN_LINES_PER_SLIDE = 4
     }
 
@@ -120,11 +120,11 @@ class SlideGenerator {
      * no slide exceeds MAX_LINES_PER_SLIDE.
      *
      * Examples (max=8):
-     *   18 lines → 3 slides of 6,6,6
-     *   17 lines → 3 slides of 6,6,5 (or 6,5,6)
-     *   9  lines → 2 slides of 5,4
-     *   16 lines → 2 slides of 8,8
-     *   10 lines → 2 slides of 5,5
+    * Examples (max=5):
+    *   15 lines → 3 slides of 5,5,5
+    *   11 lines → 3 slides of 4,4,3
+    *   9  lines → 2 slides of 5,4
+    *   10 lines → 2 slides of 5,5
      */
     private fun splitLongSlide(lines: List<String>): List<List<String>> {
         val total = lines.size
@@ -320,17 +320,19 @@ class SlideGenerator {
         )
 
         // Calculate optimal font size
-        val fontSize = calculateOptimalFontSize(lines, g2d)
+        val textBounds = SlideTextLayout.lyricsBounds(if (needsScrim) 95 else 100)
+        val fittedLyrics = SlideTextLayout.fit(lines, textBounds, "SansSerif", g2d)
+        val fontSize = fittedLyrics.fontSize
         val font = Font("SansSerif", Font.BOLD, fontSize.toInt())
         g2d.font = font
         g2d.color = textColor
 
         val metrics = g2d.fontMetrics
-        val totalTextHeight = metrics.height * lines.size
+        val totalTextHeight = metrics.height * fittedLyrics.lines.size
         val startY = (SLIDE_HEIGHT - totalTextHeight) / 2 + metrics.ascent
 
         // Draw text shadow for better readability
-        for ((index, line) in lines.withIndex()) {
+        for ((index, line) in fittedLyrics.lines.withIndex()) {
             val lineWidth = metrics.stringWidth(line)
             val x = (SLIDE_WIDTH - lineWidth) / 2
             val y = startY + (index * metrics.height)

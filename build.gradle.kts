@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "com.lyricslides"
-version = "2026.05.30"
+version = "2026.11.29"
 
 dependencies {
     testImplementation(kotlin("test"))
@@ -63,8 +63,12 @@ compose.desktop {
                 "$yy.$mm.$dd"
             } else "1.0.0"
 
+            linux {
+                iconFile.set(project.file("images/MusicSlides.png"))
+            }
             windows {
                 packageVersion = winVersion
+                iconFile.set(project.file("images/MusicSlides.ico"))
             }
 
             // Bundle backgrounds folder with the packaged app

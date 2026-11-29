@@ -560,12 +560,23 @@ class AppViewModel {
 
     /**
      * Remove a slide by index from the generated slides.
+     *
+     * The preview images (`_generatedSlides`) and the editable export content
+     * (`_generatedSlideContents`) are built in the same order and must stay
+     * index-aligned. Removing from only the preview list leaves the deleted
+     * slide in the exported PPTX/ODP, so we remove from both lists together.
      */
     fun removeSlide(index: Int) {
-        val current = _generatedSlides.value.toMutableList()
-        if (index in current.indices) {
-            current.removeAt(index)
-            _generatedSlides.value = current
+        val currentSlides = _generatedSlides.value.toMutableList()
+        if (index !in currentSlides.indices) return
+
+        currentSlides.removeAt(index)
+        _generatedSlides.value = currentSlides
+
+        val currentContents = _generatedSlideContents.value.toMutableList()
+        if (index in currentContents.indices) {
+            currentContents.removeAt(index)
+            _generatedSlideContents.value = currentContents
         }
     }
 
@@ -602,7 +613,14 @@ class AppViewModel {
         scope.launch {
             try {
                 val outputFile = File(outputPath)
-                odpExporter.exportToOdp(_generatedSlides.value, outputFile)
+                val contents = _generatedSlideContents.value
+                if (contents.isEmpty()) {
+                    _searchError.value = "No slides to export. Please generate slides first."
+                    return@launch
+                }
+                val backgroundImage = backgroundProvider.loadBackground(_selectedBackground.value)
+                val scrimPercent = _settings.value.scrimPercent
+                odpExporter.exportToOdp(contents, outputFile, backgroundImage, scrimPercent)
                 _exportPath.value = outputPath
                 _searchError.value = null
             } catch (e: Exception) {
