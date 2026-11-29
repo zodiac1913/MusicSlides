@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "com.lyricslides"
-version = "2026.11.29.1"
+version = "2026.11.29"
 
 dependencies {
     testImplementation(kotlin("test"))
